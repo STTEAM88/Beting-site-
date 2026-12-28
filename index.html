@@ -13,194 +13,102 @@
       color: #fff;
       padding-bottom: 84px;
     }
-
-    /* Top Bar */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center;
       padding: 10px 12px;
       background: rgba(6, 36, 20, 0.95);
       border-bottom: 1px solid rgba(250, 204, 21, 0.35);
       backdrop-filter: blur(8px);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 900;
-      font-size: 18px;
-      letter-spacing: 0.5px;
-      color: #fde047;
-    }
+    .brand { font-weight: 900; font-size: 18px; color: #fde047; }
     .wallet {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #04130b;
-      border: 1px solid #eab308;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+      background: #04130b; border: 1px solid #eab308;
+      padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      cursor: pointer;
     }
-    .wallet img {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
+    .wallet img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
     .wrap { padding: 12px; max-width: 540px; margin: auto; }
-
-    /* Hero Banner */
     .banner {
-      position: relative;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 2px solid #facc15;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      border-radius: 14px; border: 2px solid #facc15;
       background: linear-gradient(135deg, #991b1b, #14532d);
-      padding: 18px 16px;
+      padding: 18px 16px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
     }
-    .banner .tag {
-      display: inline-block;
-      background: #facc15;
-      color: #111;
-      font-weight: 800;
-      font-size: 11px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 8px;
+    .tag {
+      display: inline-block; background: #facc15; color: #111;
+      font-weight: 800; font-size: 11px; padding: 3px 9px; border-radius: 999px; margin-bottom: 8px;
     }
     .banner h2 { margin: 0 0 6px; font-size: 20px; color: #fef08a; }
     .banner p { margin: 0; font-size: 13px; color: #ecfdf5; }
-
-    /* Ticker */
     .ticker {
-      margin: 10px 0 12px;
-      background: #072616;
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12px;
-      color: #fef9c3;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      margin: 10px 0 12px; background: #072616;
+      border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 999px;
+      padding: 7px 12px; font-size: 12px; color: #fef9c3;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-
-    /* Category Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
-    }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
     .tab {
-      background: #0b331d;
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      border-radius: 10px;
-      padding: 8px 4px;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: #dcfce7;
-      cursor: pointer;
+      background: #0b331d; border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 10px; padding: 8px 4px; text-align: center;
+      font-size: 11px; font-weight: 700; color: #dcfce7; cursor: pointer;
     }
-    .tab.active {
-      background: linear-gradient(180deg, #22c55e, #15803d);
-      color: #fff;
-      border-color: #fde047;
-    }
-
-    .sec-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 6px 0 10px;
-      font-size: 15px;
-      font-weight: 800;
-      color: #fde047;
-    }
-
-    /* 3-Column Game Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-    }
+    .tab.active { background: linear-gradient(180deg, #22c55e, #15803d); color: #fff; border-color: #fde047; }
+    .sec-title { display: flex; justify-content: space-between; margin: 6px 0 10px; font-size: 15px; font-weight: 800; color: #fde047; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
     .card {
-      background: #092918;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1.5px solid rgba(250, 204, 21, 0.55);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      background: #092918; border-radius: 12px; overflow: hidden;
+      border: 1.5px solid rgba(250, 204, 21, 0.55); cursor: pointer;
     }
-    .card img {
-      width: 100%;
-      height: 92px;
-      object-fit: cover;
-      display: block;
-    }
-    .card-meta {
-      padding: 6px;
-      text-align: center;
-      background: rgba(0, 0, 0, 0.35);
-    }
-    .card-title {
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .card-odds {
-      font-size: 11px;
-      color: #4ade80;
-      margin-top: 2px;
-      font-weight: 700;
-    }
+    .card img { width: 100%; height: 92px; object-fit: cover; display: block; }
+    .card-meta { padding: 6px; text-align: center; background: rgba(0, 0, 0, 0.35); }
+    .card-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-odds { font-size: 11px; color: #4ade80; margin-top: 2px; font-weight: 700; }
 
-    /* Bottom Nav */
+    /* Bottom Nav (No Admin link) */
     .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: end;
-      background: #051d10;
-      border-top: 1.5px solid #eab308;
-      padding: 6px 4px 8px;
-      z-index: 30;
+      position: fixed; left: 0; right: 0; bottom: 0;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: #051d10; border-top: 1.5px solid #eab308; padding: 8px 4px; z-index: 30;
     }
-    .nav-item {
-      text-align: center;
-      color: #bbf7d0;
-      text-decoration: none;
-      font-size: 11px;
-      font-weight: 700;
+    .nav-btn {
+      background: none; border: none; color: #bbf7d0;
+      font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .nav-center {
-      transform: translateY(-10px);
-      background: linear-gradient(180deg, #facc15, #ca8a04);
-      color: #111;
-      border-radius: 999px;
-      padding: 10px 6px;
-      border: 2px solid #fef08a;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    .nav-btn.active { color: #fde047; }
+
+    /* Modal / Sheet */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .backdrop.show { display: flex; }
+    .modal {
+      width: 100%; max-width: 400px; background: #0a2b19;
+      border: 2px solid #facc15; border-radius: 16px; padding: 16px;
+    }
+    .modal h3 { margin: 0 0 8px; color: #fef08a; }
+    .modal p { margin: 0 0 12px; font-size: 13px; color: #dcfce7; line-height: 1.5; }
+    .btn-gold {
+      width: 100%; padding: 10px; border: none; border-radius: 10px;
+      background: linear-gradient(180deg, #facc15, #ca8a04); color: #111;
+      font-weight: 800; cursor: pointer; margin-top: 6px;
+    }
+    .btn-ghost {
+      width: 100%; padding: 9px; border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 10px; background: transparent; color: #fff; cursor: pointer; margin-top: 6px;
+    }
+    .sub-list { display: grid; gap: 8px; margin: 10px 0; }
+    .sub-item {
+      padding: 10px; border-radius: 10px; background: #051d10;
+      border: 1px solid rgba(74, 222, 128, 0.3); font-size: 13px;
     }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div class="brand">⚡ LOBBY</div>
-    <div class="wallet">
+    <div class="wallet" onclick="openSheet('wallet')">
       <img id="avatar" src="https://placehold.co/80x80/14532d/fde047?text=U" alt="User" />
       <span id="uname">Player</span>
       <span>•</span>
@@ -210,13 +118,13 @@
 
   <div class="wrap">
     <div class="banner">
-      <div class="tag">SEASON SPECIAL</div>
-      <h2>নতুন লবি ও লাইভ কার্ড</h2>
-      <p>Admin প্যানেল থেকে ব্যানার, প্রোফাইল আর গেম কার্ড কন্ট্রোল করো।</p>
+      <div class="tag">WELCOME GIFT</div>
+      <h2>বিশেষ নোটিশ ও বোনাস</h2>
+      <p>নতুন ইভেন্ট, প্রমোশন এবং লাইভ ম্যাচ লবি।</p>
     </div>
 
     <div class="ticker">
-      🔥 আপডেট: Admin থেকে নতুন গেম যোগ করলে সাথে সাথে লবিতে কার্ড তৈরি হবে • পাসওয়ার্ড লক সক্রিয়
+      🎁 নোটিশ: আজকের সাইন-আপ গিফট বক্স চেক করুন • ওয়ালেট ও প্রোফাইল মেনু নিচে রয়েছে
     </div>
 
     <div class="tabs">
@@ -235,12 +143,16 @@
   </div>
 
   <nav class="bottom-nav">
-    <a class="nav-item" href="index.html">🏠<br/>হোম</a>
-    <a class="nav-item" href="admin.html">🎁<br/>প্রমো</a>
-    <a class="nav-item nav-center" href="admin.html">🛡️<br/>Admin</a>
-    <a class="nav-item" href="admin.html">💳<br/>ওয়ালেট</a>
-    <a class="nav-item" href="admin.html">👤<br/>প্রোফাইল</a>
+    <button class="nav-btn active" onclick="setNav(this, 'home')">🏠<br/>হোম</button>
+    <button class="nav-btn" onclick="setNav(this, 'promo')">🎁<br/>প্রমো</button>
+    <button class="nav-btn" onclick="setNav(this, 'wallet')">💳<br/>ওয়ালেট</button>
+    <button class="nav-btn" onclick="setNav(this, 'profile')">👤<br/>প্রোফাইল</button>
   </nav>
+
+  <!-- Notice / Sub-menu Modal -->
+  <div class="backdrop show" id="backdrop">
+    <div class="modal" id="modalBox"></div>
+  </div>
 
   <script>
     const defaultGames = [
@@ -272,8 +184,8 @@
     function render(list) {
       const lobby = document.getElementById("lobby");
       document.getElementById("countTxt").innerText = list.length + " গেম";
-      lobby.innerHTML = list.map(g => `
-        <div class="card">
+      lobby.innerHTML = list.map((g, idx) => `
+        <div class="card" onclick="openGame(${idx})">
           <img src="${g.img}" alt="${g.title}" />
           <div class="card-meta">
             <div class="card-title">${g.title}</div>
@@ -291,7 +203,80 @@
       render(filtered.length ? filtered : games);
     }
 
+    function showModal(html) {
+      document.getElementById("modalBox").innerHTML = html;
+      document.getElementById("backdrop").classList.add("show");
+    }
+    function closeModal() {
+      document.getElementById("backdrop").classList.remove("show");
+    }
+
+    function showNotice() {
+      showModal(`
+        <h3>📢 গুরুত্বপূর্ণ নোটিশ</h3>
+        <p>নতুন সিজন উপলক্ষে ডেমো ওয়েলকাম গিফট সক্রিয় আছে। ভেতরের মেনু থেকে প্রমো, ওয়ালেট এবং গেম অপশনগুলো ঘুরে দেখুন।</p>
+        <button class="btn-gold" onclick="closeModal()">লবিতে যান</button>
+      `);
+    }
+
+    function openGame(idx) {
+      const g = games[idx];
+      showModal(`
+        <h3>${g.title}</h3>
+        <p>ক্যাটাগরি: <b>${g.tag.toUpperCase()}</b> • Odds: <b style="color:#4ade80;">${g.odds}</b></p>
+        <div class="sub-list">
+          <div class="sub-item">• Standard Room (Demo)</div>
+          <div class="sub-item">• VIP Table (Locked / Preview)</div>
+          <div class="sub-item">• Match Rules & RTP Info</div>
+        </div>
+        <button class="btn-gold" onclick="closeModal()">ডেমো প্রিভিউ শুরু</button>
+        <button class="btn-ghost" onclick="closeModal()">বন্ধ করুন</button>
+      `);
+    }
+
+    function openSheet(type) {
+      if (type === "promo") {
+        showModal(`
+          <h3>🎁 প্রমোশন সেন্টার</h3>
+          <div class="sub-list">
+            <div class="sub-item">• ডেইলি চেক-ইন গিফট (Demo)</div>
+            <div class="sub-item">• রেফারেল বোনাস ট্যাব</div>
+            <div class="sub-item">• ক্যাশব্যাক নিয়মাবলী</div>
+          </div>
+          <button class="btn-ghost" onclick="closeModal()">বন্ধ করুন</button>
+        `);
+      } else if (type === "wallet") {
+        showModal(`
+          <h3>💳 ওয়ালেট মেনু</h3>
+          <p>বর্তমান ব্যালেন্স: <b style="color:#4ade80;">৳ ${profile.balance}</b></p>
+          <div class="sub-list">
+            <div class="sub-item">• ডিপোজিট চ্যানেল (UI Flow)</div>
+            <div class="sub-item">• উইথড্র রিকোয়েস্ট (UI Flow)</div>
+            <div class="sub-item">• ট্রানজেকশন হিস্ট্রি</div>
+          </div>
+          <button class="btn-ghost" onclick="closeModal()">বন্ধ করুন</button>
+        `);
+      } else if (type === "profile") {
+        showModal(`
+          <h3>👤 প্রোফাইল</h3>
+          <p>নাম: <b>${profile.name}</b><br/>ব্যালেন্স: <b>৳ ${profile.balance}</b></p>
+          <div class="sub-list">
+            <div class="sub-item">• সিকিউরিটি ও পিন সেটিংস</div>
+            <div class="sub-item">• সাপোর্ট চ্যানেল</div>
+          </div>
+          <button class="btn-ghost" onclick="closeModal()">বন্ধ করুন</button>
+        `);
+      }
+    }
+
+    function setNav(el, type) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+      if (type !== "home") openSheet(type);
+    }
+
     render(games);
+    showNotice();
   </script>
 </body>
 </html>
