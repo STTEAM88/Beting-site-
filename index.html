@@ -5,56 +5,293 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Game Lobby</title>
   <style>
-    body { margin: 0; font-family: sans-serif; background: #0d1117; color: #e6edf3; padding: 16px; }
-    .top { display: flex; justify-content: space-between; align-items: center; background: #161b22; padding: 12px; border-radius: 12px; margin-bottom: 16px; }
-    .profile { display: flex; align-items: center; gap: 10px; }
-    .profile img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #22c55e; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-    .card { background: #161b22; border-radius: 12px; overflow: hidden; border: 1px solid #30363d; }
-    .card img { width: 100%; height: 110px; object-fit: cover; display: block; }
-    .card-body { padding: 10px; }
-    .odds { color: #4ade80; font-weight: bold; margin-top: 6px; }
-    a.btn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #22c55e; color: #000; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: bold; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #14532d 0%, #071b11 65%, #040d08 100%);
+      color: #fff;
+      padding-bottom: 84px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: rgba(6, 36, 20, 0.95);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.35);
+      backdrop-filter: blur(8px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      color: #fde047;
+    }
+    .wallet {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #04130b;
+      border: 1px solid #eab308;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .wallet img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .wrap { padding: 12px; max-width: 540px; margin: auto; }
+
+    /* Hero Banner */
+    .banner {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #facc15;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      background: linear-gradient(135deg, #991b1b, #14532d);
+      padding: 18px 16px;
+    }
+    .banner .tag {
+      display: inline-block;
+      background: #facc15;
+      color: #111;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .banner h2 { margin: 0 0 6px; font-size: 20px; color: #fef08a; }
+    .banner p { margin: 0; font-size: 13px; color: #ecfdf5; }
+
+    /* Ticker */
+    .ticker {
+      margin: 10px 0 12px;
+      background: #072616;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      color: #fef9c3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Category Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      background: #0b331d;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #dcfce7;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #fff;
+      border-color: #fde047;
+    }
+
+    .sec-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 6px 0 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    /* 3-Column Game Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+    .card {
+      background: #092918;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+    .card img {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      display: block;
+    }
+    .card-meta {
+      padding: 6px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-odds {
+      font-size: 11px;
+      color: #4ade80;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+      background: #051d10;
+      border-top: 1.5px solid #eab308;
+      padding: 6px 4px 8px;
+      z-index: 30;
+    }
+    .nav-item {
+      text-align: center;
+      color: #bbf7d0;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .nav-center {
+      transform: translateY(-10px);
+      background: linear-gradient(180deg, #facc15, #ca8a04);
+      color: #111;
+      border-radius: 999px;
+      padding: 10px 6px;
+      border: 2px solid #fef08a;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
   </style>
 </head>
 <body>
-  <div class="top">
-    <div class="profile">
-      <img id="avatar" src="https://placehold.co/100x100/png?text=U" alt="Profile" />
-      <div>
-        <div id="uname">Player</div>
-        <small>Balance: <span id="bal">1000</span></small>
-      </div>
+  <div class="topbar">
+    <div class="brand">⚡ LOBBY</div>
+    <div class="wallet">
+      <img id="avatar" src="https://placehold.co/80x80/14532d/fde047?text=U" alt="User" />
+      <span id="uname">Player</span>
+      <span>•</span>
+      <span style="color:#4ade80;">৳ <span id="bal">1000</span></span>
     </div>
-    <a class="btn" href="admin.html">Admin</a>
   </div>
 
-  <div class="grid" id="lobby"></div>
+  <div class="wrap">
+    <div class="banner">
+      <div class="tag">SEASON SPECIAL</div>
+      <h2>নতুন লবি ও লাইভ কার্ড</h2>
+      <p>Admin প্যানেল থেকে ব্যানার, প্রোফাইল আর গেম কার্ড কন্ট্রোল করো।</p>
+    </div>
+
+    <div class="ticker">
+      🔥 আপডেট: Admin থেকে নতুন গেম যোগ করলে সাথে সাথে লবিতে কার্ড তৈরি হবে • পাসওয়ার্ড লক সক্রিয়
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="filterTab(this, 'all')">সব</div>
+      <div class="tab" onclick="filterTab(this, 'hot')">গরম</div>
+      <div class="tab" onclick="filterTab(this, 'slot')">স্লট</div>
+      <div class="tab" onclick="filterTab(this, 'live')">লাইভ</div>
+      <div class="tab" onclick="filterTab(this, 'sport')">স্পোর্টস</div>
+    </div>
+
+    <div class="sec-title">
+      <span>🔥 গেম লবি</span>
+      <small id="countTxt" style="color:#86efac;"></small>
+    </div>
+    <div class="grid" id="lobby"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a class="nav-item" href="index.html">🏠<br/>হোম</a>
+    <a class="nav-item" href="admin.html">🎁<br/>প্রমো</a>
+    <a class="nav-item nav-center" href="admin.html">🛡️<br/>Admin</a>
+    <a class="nav-item" href="admin.html">💳<br/>ওয়ালেট</a>
+    <a class="nav-item" href="admin.html">👤<br/>প্রোফাইল</a>
+  </nav>
 
   <script>
     const defaultGames = [
-      { title: "Cricket Live", odds: "1.85", img: "https://placehold.co/400x250/1f2937/fff?text=Cricket" },
-      { title: "Football Derby", odds: "2.10", img: "https://placehold.co/400x250/111827/fff?text=Football" }
+      { title: "Super Ace", odds: "2.40", tag: "hot", img: "https://placehold.co/300x220/166534/fde047?text=SUPER+ACE" },
+      { title: "Aviator", odds: "3.10", tag: "live", img: "https://placehold.co/300x220/991b1b/fff?text=AVIATOR" },
+      { title: "Fortune Gems", odds: "1.95", tag: "slot", img: "https://placehold.co/300x220/854d0e/fef08a?text=GEMS" },
+      { title: "Cricket Live", odds: "1.85", tag: "sport", img: "https://placehold.co/300x220/0f172a/4ade80?text=CRICKET" },
+      { title: "Football Derby", odds: "2.10", tag: "sport", img: "https://placehold.co/300x220/1e293b/fde047?text=FOOTBALL" },
+      { title: "Money Coming", odds: "2.75", tag: "hot", img: "https://placehold.co/300x220/14532d/fff?text=CASH" }
     ];
-    const games = JSON.parse(localStorage.getItem("games_data") || "null") || defaultGames;
-    const profile = JSON.parse(localStorage.getItem("profile_data") || '{"name":"Player","balance":1000,"avatar":"https://placehold.co/100x100/png?text=U"}');
+
+    const rawGames = JSON.parse(localStorage.getItem("games_data") || "null") || defaultGames;
+    const games = rawGames.map((g, i) => ({
+      title: g.title || "Game",
+      odds: g.odds || "1.50",
+      tag: g.tag || (i % 2 === 0 ? "hot" : "sport"),
+      img: g.img || "https://placehold.co/300x220/14532d/fde047?text=GAME"
+    }));
+
+    const profile = JSON.parse(
+      localStorage.getItem("profile_data") ||
+      '{"name":"Player","balance":1000,"avatar":"https://placehold.co/80x80/14532d/fde047?text=U"}'
+    );
 
     document.getElementById("uname").innerText = profile.name;
     document.getElementById("bal").innerText = profile.balance;
     document.getElementById("avatar").src = profile.avatar;
 
-    const lobby = document.getElementById("lobby");
-    games.forEach(g => {
-      lobby.innerHTML += `
+    function render(list) {
+      const lobby = document.getElementById("lobby");
+      document.getElementById("countTxt").innerText = list.length + " গেম";
+      lobby.innerHTML = list.map(g => `
         <div class="card">
           <img src="${g.img}" alt="${g.title}" />
-          <div class="card-body">
-            <div>${g.title}</div>
-            <div class="odds">Odds: ${g.odds}</div>
+          <div class="card-meta">
+            <div class="card-title">${g.title}</div>
+            <div class="card-odds">Odds: ${g.odds}</div>
           </div>
         </div>
-      `;
-    });
+      `).join("");
+    }
+
+    function filterTab(el, tag) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      if (tag === "all") return render(games);
+      const filtered = games.filter(g => g.tag === tag);
+      render(filtered.length ? filtered : games);
+    }
+
+    render(games);
   </script>
 </body>
 </html>
