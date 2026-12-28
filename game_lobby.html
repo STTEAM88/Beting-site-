@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Lobby</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #0d1117; color: #e6edf3; padding: 16px; }
+    .top { display: flex; justify-content: space-between; align-items: center; background: #161b22; padding: 12px; border-radius: 12px; margin-bottom: 16px; }
+    .profile { display: flex; align-items: center; gap: 10px; }
+    .profile img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #22c55e; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .card { background: #161b22; border-radius: 12px; overflow: hidden; border: 1px solid #30363d; }
+    .card img { width: 100%; height: 110px; object-fit: cover; display: block; }
+    .card-body { padding: 10px; }
+    .odds { color: #4ade80; font-weight: bold; margin-top: 6px; }
+    a.btn { display: inline-block; margin-top: 8px; padding: 6px 10px; background: #22c55e; color: #000; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="profile">
+      <img id="avatar" src="https://placehold.co/100x100/png?text=U" alt="Profile" />
+      <div>
+        <div id="uname">Player</div>
+        <small>Balance: <span id="bal">1000</span></small>
+      </div>
+    </div>
+    <a class="btn" href="admin.html">Admin</a>
+  </div>
+
+  <div class="grid" id="lobby"></div>
+
+  <script>
+    const defaultGames = [
+      { title: "Cricket Live", odds: "1.85", img: "https://placehold.co/400x250/1f2937/fff?text=Cricket" },
+      { title: "Football Derby", odds: "2.10", img: "https://placehold.co/400x250/111827/fff?text=Football" }
+    ];
+    const games = JSON.parse(localStorage.getItem("games_data") || "null") || defaultGames;
+    const profile = JSON.parse(localStorage.getItem("profile_data") || '{"name":"Player","balance":1000,"avatar":"https://placehold.co/100x100/png?text=U"}');
+
+    document.getElementById("uname").innerText = profile.name;
+    document.getElementById("bal").innerText = profile.balance;
+    document.getElementById("avatar").src = profile.avatar;
+
+    const lobby = document.getElementById("lobby");
+    games.forEach(g => {
+      lobby.innerHTML += `
+        <div class="card">
+          <img src="${g.img}" alt="${g.title}" />
+          <div class="card-body">
+            <div>${g.title}</div>
+            <div class="odds">Odds: ${g.odds}</div>
+          </div>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>
