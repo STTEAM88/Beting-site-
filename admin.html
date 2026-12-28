@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login & Panel</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #0d1117; color: #e6edf3; padding: 16px; }
+    .box { max-width: 480px; margin: auto; background: #161b22; padding: 16px; border-radius: 12px; margin-bottom: 16px; border: 1px solid #30363d; }
+    input, button { width: 100%; padding: 11px; margin-top: 8px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: #fff; box-sizing: border-box; }
+    button { background: #22c55e; color: #000; font-weight: bold; border: none; cursor: pointer; }
+    .logout { background: #ef4444; color: #fff; margin-top: 12px; }
+    .hidden { display: none; }
+    .err { color: #f87171; font-size: 14px; margin-top: 8px; }
+    a { color: #4ade80; }
+  </style>
+</head>
+<body>
+  <div class="box" id="loginBox">
+    <h3>Admin Login</h3>
+    <input id="passInput" type="password" placeholder="Admin Password / PIN" />
+    <button onclick="login()">Login</button>
+    <div class="err" id="errMsg"></div>
+    <p><a href="index.html">← Lobby-তে ফিরে যাও</a></p>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="box">
+      <h3>নতুন গেম কার্ড যোগ করো</h3>
+      <input id="gTitle" placeholder="গেমের নাম (যেমন: Tennis)" />
+      <input id="gOdds" placeholder="Odds (যেমন: 1.95)" />
+      <input id="gImg" placeholder="ছবির লিংক (https://...)" />
+      <button onclick="addGame()">Save Game</button>
+    </div>
+
+    <div class="box">
+      <h3>প্রোফাইল ও ব্যালেন্স কন্ট্রোল</h3>
+      <input id="pName" placeholder="ইউজার নাম" />
+      <input id="pBal" type="number" placeholder="ব্যালেন্স" />
+      <input id="pAvatar" placeholder="প্রোফাইল পিকের লিংক (https://...)" />
+      <button onclick="saveProfile()">Update Profile</button>
+      <button class="logout" onclick="logout()">Logout / Lock</button>
+      <p><a href="index.html">← Lobby-তে ফিরে যাও</a></p>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASS = "TUSHAR4T7";
+
+    function checkSession() {
+      const authed = sessionStorage.getItem("admin_authed") === "true";
+      document.getElementById("loginBox").classList.toggle("hidden", authed);
+      document.getElementById("panel").classList.toggle("hidden", !authed);
+    }
+
+    function login() {
+      const val = document.getElementById("passInput").value;
+      if (val === ADMIN_PASS) {
+        sessionStorage.setItem("admin_authed", "true");
+        document.getElementById("errMsg").innerText = "";
+        checkSession();
+      } else {
+        document.getElementById("errMsg").innerText = "পাসওয়ার্ড ভুল হয়েছে!";
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem("admin_authed");
+      document.getElementById("passInput").value = "";
+      checkSession();
+    }
+
+    function addGame() {
+      const title = document.getElementById("gTitle").value.trim();
+      const odds = document.getElementById("gOdds").value.trim() || "1.50";
+      const img = document.getElementById("gImg").value.trim() || "https://placehold.co/400x250/1f2937/fff?text=Game";
+      if (!title) return;
+
+      const defaultGames = [
+        { title: "Cricket Live", odds: "1.85", img: "https://placehold.co/400x250/1f2937/fff?text=Cricket" },
+        { title: "Football Derby", odds: "2.10", img: "https://placehold.co/400x250/111827/fff?text=Football" }
+      ];
+      const games = JSON.parse(localStorage.getItem("games_data") || "null") || defaultGames;
+      games.unshift({ title, odds, img });
+      localStorage.setItem("games_data", JSON.stringify(games));
+      alert("গেম সেভ হয়েছে!");
+    }
+
+    function saveProfile() {
+      const current = JSON.parse(localStorage.getItem("profile_data") || '{"name":"Player","balance":1000,"avatar":"https://placehold.co/100x100/png?text=U"}');
+      const profile = {
+        name: document.getElementById("pName").value.trim() || current.name,
+        balance: Number(document.getElementById("pBal").value || current.balance),
+        avatar: document.getElementById("pAvatar").value.trim() || current.avatar
+      };
+      localStorage.setItem("profile_data", JSON.stringify(profile));
+      alert("প্রোফাইল আপডেট হয়েছে!");
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
