@@ -3,280 +3,635 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Lobby</title>
+  <title>AdsPulse</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #14532d 0%, #071b11 65%, #040d08 100%);
-      color: #fff;
-      padding-bottom: 84px;
+    :root {
+      --bg: #fffaf5;
+      --card: #ffffff;
+      --or: #f97316;
+      --or-deep: #c2410c;
+      --or-soft: #ffedd5;
+      --line: #fed7aa;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --ok: #059669;
     }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; color: var(--text); padding-bottom: 94px; background: radial-gradient(circle at top, #ffedd5 0%, var(--bg) 58%); }
+
     .topbar {
       position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line); padding: 10px 14px;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px;
-      background: rgba(6, 36, 20, 0.95);
-      border-bottom: 1px solid rgba(250, 204, 21, 0.35);
-      backdrop-filter: blur(8px);
     }
-    .brand { font-weight: 900; font-size: 18px; color: #fde047; }
-    .wallet {
-      display: flex; align-items: center; gap: 8px;
-      background: #04130b; border: 1px solid #eab308;
-      padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      cursor: pointer;
-    }
-    .wallet img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
-    .wrap { padding: 12px; max-width: 540px; margin: auto; }
-    .banner {
-      border-radius: 14px; border: 2px solid #facc15;
-      background: linear-gradient(135deg, #991b1b, #14532d);
-      padding: 18px 16px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-    }
-    .tag {
-      display: inline-block; background: #facc15; color: #111;
-      font-weight: 800; font-size: 11px; padding: 3px 9px; border-radius: 999px; margin-bottom: 8px;
-    }
-    .banner h2 { margin: 0 0 6px; font-size: 20px; color: #fef08a; }
-    .banner p { margin: 0; font-size: 13px; color: #ecfdf5; }
-    .ticker {
-      margin: 10px 0 12px; background: #072616;
-      border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 999px;
-      padding: 7px 12px; font-size: 12px; color: #fef9c3;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
-    .tab {
-      background: #0b331d; border: 1px solid rgba(74, 222, 128, 0.35);
-      border-radius: 10px; padding: 8px 4px; text-align: center;
-      font-size: 11px; font-weight: 700; color: #dcfce7; cursor: pointer;
-    }
-    .tab.active { background: linear-gradient(180deg, #22c55e, #15803d); color: #fff; border-color: #fde047; }
-    .sec-title { display: flex; justify-content: space-between; margin: 6px 0 10px; font-size: 15px; font-weight: 800; color: #fde047; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-    .card {
-      background: #092918; border-radius: 12px; overflow: hidden;
-      border: 1.5px solid rgba(250, 204, 21, 0.55); cursor: pointer;
-    }
-    .card img { width: 100%; height: 92px; object-fit: cover; display: block; }
-    .card-meta { padding: 6px; text-align: center; background: rgba(0, 0, 0, 0.35); }
-    .card-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-odds { font-size: 11px; color: #4ade80; margin-top: 2px; font-weight: 700; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 900; font-size: 16px; color: var(--or-deep); }
+    .brand-img { width: 36px; height: 36px; border-radius: 10px; object-fit: contain; background: #fff; border: 1px solid var(--line); padding: 2px; }
+    .brand-fallback { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(145deg, #fb923c, var(--or-deep)); color: #fff; display: grid; place-items: center; font-weight: 900; }
+    .tg-chip { font-size: 11px; font-weight: 800; background: var(--or-soft); color: var(--or-deep); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); }
 
-    /* Bottom Nav (No Admin link) */
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      background: #051d10; border-top: 1.5px solid #eab308; padding: 8px 4px; z-index: 30;
-    }
-    .nav-btn {
-      background: none; border: none; color: #bbf7d0;
-      font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-    .nav-btn.active { color: #fde047; }
+    .wrap { max-width: 460px; margin: 0 auto; padding: 14px; }
+    .card-3d { background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 12px 26px rgba(194,65,12,0.09); position: relative; overflow: hidden; }
 
-    /* Modal / Sheet */
-    .backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    .bal-orange {
+      padding: 22px 18px; text-align: center; color: #fff;
+      background: linear-gradient(135deg, #fb923c 0%, #f97316 52%, #c2410c 100%);
+      border: 1.5px solid #fdba74; animation: orangePulse 2.8s ease-in-out infinite;
     }
-    .backdrop.show { display: flex; }
-    .modal {
-      width: 100%; max-width: 400px; background: #0a2b19;
-      border: 2px solid #facc15; border-radius: 16px; padding: 16px;
+    .bal-orange::after {
+      content: ""; position: absolute; inset: -130% -65%;
+      background: linear-gradient(115deg, transparent 36%, rgba(255,255,255,0.48) 50%, transparent 64%);
+      animation: sheen 3.8s infinite; pointer-events: none;
     }
-    .modal h3 { margin: 0 0 8px; color: #fef08a; }
-    .modal p { margin: 0 0 12px; font-size: 13px; color: #dcfce7; line-height: 1.5; }
-    .btn-gold {
-      width: 100%; padding: 10px; border: none; border-radius: 10px;
-      background: linear-gradient(180deg, #facc15, #ca8a04); color: #111;
-      font-weight: 800; cursor: pointer; margin-top: 6px;
+    @keyframes sheen { 0% { transform: translateX(-48%) rotate(10deg); } 100% { transform: translateX(48%) rotate(10deg); } }
+    @keyframes orangePulse {
+      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 14px 30px rgba(249,115,22,0.28); }
+      50% { transform: translateY(-2px) scale(1.012); box-shadow: 0 20px 36px rgba(249,115,22,0.42); }
     }
-    .btn-ghost {
-      width: 100%; padding: 9px; border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 10px; background: transparent; color: #fff; cursor: pointer; margin-top: 6px;
+    .bal-lbl { font-size: 12px; font-weight: 800; opacity: 0.95; }
+    .bal-val { font-size: 33px; font-weight: 900; margin: 6px 0 14px; }
+    .bal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .bal-mini { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); border-radius: 16px; padding: 10px; }
+    .bal-mini b { display: block; font-size: 16px; color: #fff; }
+    .bal-mini span { font-size: 11px; color: #ffedd5; }
+
+    .sec-title { display: flex; justify-content: space-between; align-items: center; margin: 18px 2px 10px; }
+    .sec-title h3 { margin: 0; font-size: 15px; font-weight: 900; }
+    .sec-title span { font-size: 12px; font-weight: 800; color: var(--or-deep); }
+
+    .slots-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .slot-box { padding: 16px; text-align: center; cursor: pointer; }
+    .or-icon { width: 48px; height: 48px; border-radius: 16px; margin: 0 auto 10px; color: #fff; background: linear-gradient(145deg, #fb923c, var(--or-deep)); display: grid; place-items: center; font-weight: 900; font-size: 15px; }
+
+    .doc-card { padding: 16px; line-height: 1.65; font-size: 13px; color: #374151; }
+    .doc-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--or-deep); }
+    .doc-card ul { margin: 6px 0 0; padding-left: 18px; }
+    .min-banner { background: var(--or-soft); border: 1px solid var(--line); color: var(--or-deep); padding: 11px 13px; border-radius: 14px; font-size: 12.5px; font-weight: 800; margin-bottom: 12px; line-height: 1.5; }
+
+    .bonus-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .bonus-row { padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .b-title { font-weight: 900; font-size: 13px; color: var(--text); }
+    .b-sub { font-size: 12px; color: var(--ok); font-weight: 800; margin-top: 2px; }
+    .b-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-link { border: 1px solid var(--line); background: var(--or-soft); color: var(--or-deep); border-radius: 11px; padding: 8px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
+
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-row { padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .t-left { display: flex; align-items: center; gap: 12px; }
+    .t-vid { width: 44px; height: 44px; border-radius: 14px; color: #fff; flex-shrink: 0; background: linear-gradient(145deg, #fb923c, var(--or-deep)); display: grid; place-items: center; }
+    .t-title { font-weight: 800; font-size: 13px; }
+    .t-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .t-rew { font-size: 12px; font-weight: 900; color: var(--ok); margin-top: 2px; }
+    .btn-go { border: 0; border-radius: 12px; padding: 9px 14px; font-weight: 900; font-size: 12px; cursor: pointer; color: #fff; background: linear-gradient(145deg, #fb923c, var(--or-deep)); }
+    .btn-claim { background: linear-gradient(145deg, #10b981, #059669); }
+    .btn-go:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+    .pay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+    .pay-item { padding: 13px 8px; text-align: center; cursor: pointer; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font-weight: 900; font-size: 13px; }
+    .pay-item.active { border-color: var(--or); background: var(--or-soft); color: var(--or-deep); }
+    input { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; margin-bottom: 10px; }
+
+    .prof-banner { padding: 20px; text-align: center; color: #fff; margin-bottom: 12px; background: linear-gradient(135deg, #fb923c, var(--or-deep)); }
+    .prof-logo { width: 64px; height: 64px; border-radius: 18px; object-fit: contain; background: #fff; padding: 4px; margin: 0 auto 8px; display: block; }
+    .stat-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-4 .card-3d { padding: 14px; }
+    .stat-4 b { font-size: 18px; display: block; color: var(--or-deep); }
+    .stat-4 span { font-size: 11px; color: var(--muted); }
+    .menu-card { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer; font-weight: 800; }
+    .support-card {
+      padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+      cursor: pointer; font-weight: 900; color: #fff;
+      background: linear-gradient(135deg, #fb923c, var(--or-deep)); border-color: #fdba74;
     }
-    .sub-list { display: grid; gap: 8px; margin: 10px 0; }
-    .sub-item {
-      padding: 10px; border-radius: 10px; background: #051d10;
-      border: 1px solid rgba(74, 222, 128, 0.3); font-size: 13px;
-    }
+
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: rgba(255,255,255,0.97); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 10px; }
+    .nav button { background: none; border: 0; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; }
+    .nav button.active { color: var(--or-deep); }
+    .nav svg { width: 20px; height: 20px; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(17,24,39,0.72); display: none; place-items: center; padding: 14px; z-index: 60; }
+    .modal-bg.open { display: grid; }
+    .modal { background: #fff; border-radius: 22px; padding: 16px; width: 100%; max-width: 420px; border: 1.5px solid var(--line); }
+    .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .m-head h4 { margin: 0; color: var(--or-deep); font-size: 15px; }
+    .m-close { border: 0; background: var(--or-soft); color: var(--or-deep); width: 32px; height: 32px; border-radius: 10px; font-weight: 900; cursor: pointer; }
+    .ad-frame-box { border-radius: 16px; border: 2px solid var(--line); background: #fff7ed; overflow: hidden; margin-bottom: 10px; }
+    .ad-timer-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: linear-gradient(90deg, #fb923c, #c2410c); color: #fff; font-weight: 900; font-size: 13px; }
+    .ad-stage { width: 100%; height: 250px; background: #fff; position: relative; display: grid; place-items: center; }
+    .ad-stage iframe { width: 100%; height: 100%; border: 0; }
+    .item-row { padding: 10px 12px; border-radius: 12px; background: #fff7ed; border: 1px solid var(--line); margin-bottom: 8px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <div class="brand">⚡ LOBBY</div>
-    <div class="wallet" onclick="openSheet('wallet')">
-      <img id="avatar" src="https://placehold.co/80x80/14532d/fde047?text=U" alt="User" />
-      <span id="uname">Player</span>
-      <span>•</span>
-      <span style="color:#4ade80;">৳ <span id="bal">1000</span></span>
+    <div class="brand">
+      <img id="topLogo" class="brand-img" src="./file_00000000f890921196454361e5087128.png" alt="AdsPulse"
+           onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}else{this.style.display='none';document.getElementById('logoFb').style.display='grid';}" />
+      <div id="logoFb" class="brand-fallback" style="display:none;">A</div>
+      <span>AdsPulse</span>
     </div>
+    <div class="tg-chip"><span id="topUid">TG ID: Guest</span></div>
   </div>
 
   <div class="wrap">
-    <div class="banner">
-      <div class="tag">WELCOME GIFT</div>
-      <h2>বিশেষ নোটিশ ও বোনাস</h2>
-      <p>নতুন ইভেন্ট, প্রমোশন এবং লাইভ ম্যাচ লবি।</p>
-    </div>
+    <!-- HOME -->
+    <div id="tab-home">
+      <div class="card-3d bal-orange">
+        <div class="bal-lbl">মেইন ব্যালেন্স</div>
+        <div class="bal-val" id="hBal">0.00 টাকা</div>
+        <div class="bal-grid">
+          <div class="bal-mini"><b id="hEarn">0.00 ৳</b><span>মোট আয়</span></div>
+          <div class="bal-mini"><b id="hRef">0 জন</b><span>রেফারেল</span></div>
+        </div>
+      </div>
 
-    <div class="ticker">
-      🎁 নোটিশ: আজকের সাইন-আপ গিফট বক্স চেক করুন • ওয়ালেট ও প্রোফাইল মেনু নিচে রয়েছে
-    </div>
+      <div class="sec-title"><h3>আজকের কোটা ও প্রুফ</h3><span id="hLim">0 / 50</span></div>
+      <div class="slots-2">
+        <div class="card-3d slot-box" onclick="go('task')">
+          <div class="or-icon" id="s0Num">0/50</div>
+          <b>দৈনিক টাস্ক কোটা</b>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="s0Sub">টাস্কে যান</div>
+        </div>
+        <div class="card-3d slot-box" onclick="openInfoModal('history')">
+          <div class="or-icon">✓</div>
+          <b>কাজের প্রুফ</b>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="s1Sub">0টি সম্পন্ন</div>
+        </div>
+      </div>
 
-    <div class="tabs">
-      <div class="tab active" onclick="filterTab(this, 'all')">সব</div>
-      <div class="tab" onclick="filterTab(this, 'hot')">গরম</div>
-      <div class="tab" onclick="filterTab(this, 'slot')">স্লট</div>
-      <div class="tab" onclick="filterTab(this, 'live')">লাইভ</div>
-      <div class="tab" onclick="filterTab(this, 'sport')">স্পোর্টস</div>
-    </div>
-
-    <div class="sec-title">
-      <span>🔥 গেম লবি</span>
-      <small id="countTxt" style="color:#86efac;"></small>
-    </div>
-    <div class="grid" id="lobby"></div>
-  </div>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="setNav(this, 'home')">🏠<br/>হোম</button>
-    <button class="nav-btn" onclick="setNav(this, 'promo')">🎁<br/>প্রমো</button>
-    <button class="nav-btn" onclick="setNav(this, 'wallet')">💳<br/>ওয়ালেট</button>
-    <button class="nav-btn" onclick="setNav(this, 'profile')">👤<br/>প্রোফাইল</button>
-  </nav>
-
-  <!-- Notice / Sub-menu Modal -->
-  <div class="backdrop show" id="backdrop">
-    <div class="modal" id="modalBox"></div>
-  </div>
-
-  <script>
-    const defaultGames = [
-      { title: "Super Ace", odds: "2.40", tag: "hot", img: "https://placehold.co/300x220/166534/fde047?text=SUPER+ACE" },
-      { title: "Aviator", odds: "3.10", tag: "live", img: "https://placehold.co/300x220/991b1b/fff?text=AVIATOR" },
-      { title: "Fortune Gems", odds: "1.95", tag: "slot", img: "https://placehold.co/300x220/854d0e/fef08a?text=GEMS" },
-      { title: "Cricket Live", odds: "1.85", tag: "sport", img: "https://placehold.co/300x220/0f172a/4ade80?text=CRICKET" },
-      { title: "Football Derby", odds: "2.10", tag: "sport", img: "https://placehold.co/300x220/1e293b/fde047?text=FOOTBALL" },
-      { title: "Money Coming", odds: "2.75", tag: "hot", img: "https://placehold.co/300x220/14532d/fff?text=CASH" }
-    ];
-
-    const rawGames = JSON.parse(localStorage.getItem("games_data") || "null") || defaultGames;
-    const games = rawGames.map((g, i) => ({
-      title: g.title || "Game",
-      odds: g.odds || "1.50",
-      tag: g.tag || (i % 2 === 0 ? "hot" : "sport"),
-      img: g.img || "https://placehold.co/300x220/14532d/fde047?text=GAME"
-    }));
-
-    const profile = JSON.parse(
-      localStorage.getItem("profile_data") ||
-      '{"name":"Player","balance":1000,"avatar":"https://placehold.co/80x80/14532d/fde047?text=U"}'
-    );
-
-    document.getElementById("uname").innerText = profile.name;
-    document.getElementById("bal").innerText = profile.balance;
-    document.getElementById("avatar").src = profile.avatar;
-
-    function render(list) {
-      const lobby = document.getElementById("lobby");
-      document.getElementById("countTxt").innerText = list.length + " গেম";
-      lobby.innerHTML = list.map((g, idx) => `
-        <div class="card" onclick="openGame(${idx})">
-          <img src="${g.img}" alt="${g.title}" />
-          <div class="card-meta">
-            <div class="card-title">${g.title}</div>
-            <div class="card-odds">Odds: ${g.odds}</div>
+      <div class="sec-title"><h3>ওয়েলকাম ও ফলো বোনাস</h3><span>একবার</span></div>
+      <div class="bonus-list">
+        <div class="card-3d bonus-row">
+          <div>
+            <div class="b-title">Telegram চ্যানেল জয়েন</div>
+            <div class="b-sub">+30.00 টাকা বোনাস</div>
+          </div>
+          <div class="b-actions">
+            <button class="btn-link" onclick="openBonusLink('tg')">জয়েন</button>
+            <button class="btn-go btn-claim" id="btn-bonus-tg" onclick="claimBonus('tg')">ক্লেইম</button>
           </div>
         </div>
-      `).join("");
+
+        <div class="card-3d bonus-row">
+          <div>
+            <div class="b-title">Facebook পেজ ফলো</div>
+            <div class="b-sub">+30.00 টাকা বোনাস</div>
+          </div>
+          <div class="b-actions">
+            <button class="btn-link" onclick="openBonusLink('fb')">ফলো</button>
+            <button class="btn-go btn-claim" id="btn-bonus-fb" onclick="claimBonus('fb')">ক্লেইম</button>
+          </div>
+        </div>
+
+        <div class="card-3d bonus-row">
+          <div>
+            <div class="b-title">TikTok আইডি ফলো (@adspulse_official)</div>
+            <div class="b-sub">+20.00 টাকা বোনাস</div>
+          </div>
+          <div class="b-actions">
+            <button class="btn-link" onclick="openBonusLink('tt')">ফলো</button>
+            <button class="btn-go btn-claim" id="btn-bonus-tt" onclick="claimBonus('tt')">ক্লেইম</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title"><h3>AdsPulse সম্পর্কে</h3><button class="btn-go" style="padding:5px 10px;" onclick="showNotice(true)">নোটিশ দেখুন</button></div>
+      <div class="card-3d doc-card" id="homeAbout"></div>
+    </div>
+
+    <!-- TASK -->
+    <div id="tab-task" style="display:none;">
+      <div class="sec-title"><h3>আজকের অ্যাড ও টাস্ক</h3><span id="taskCnt">0 / 50</span></div>
+      <div class="task-list" id="taskList"></div>
+    </div>
+
+    <!-- WITHDRAW -->
+    <div id="tab-withdraw" style="display:none;">
+      <div class="card-3d bal-orange" style="margin-bottom:12px;padding:16px;">
+        <div class="bal-lbl">উত্তোলনযোগ্য ব্যালেন্স</div>
+        <div class="bal-val" style="font-size:28px;margin:4px 0;" id="wBal">0.00 টাকা</div>
+        <div style="font-size:12px;" id="wCond">শর্ত: কমপক্ষে ৫ জন রেফারেল প্রয়োজন</div>
+      </div>
+      <div class="card-3d doc-card">
+        <div class="min-banner" id="wMinBanner">মিনিমাম উইথড্র: ৩০০ টাকা। সঠিক নম্বর ও অ্যামাউন্ট দিন; ভুল তথ্য দিলে রিকোয়েস্ট বাতিল হতে পারে।</div>
+        <div class="bal-lbl" style="color:var(--or-deep);">পেমেন্ট মেথড</div>
+        <div class="pay-grid">
+          <div class="pay-item active" data-m="bKash" data-min="100" onclick="pickPay(this)">bKash</div>
+          <div class="pay-item" data-m="Nagad" data-min="100" onclick="pickPay(this)">Nagad</div>
+          <div class="pay-item" data-m="Rocket" data-min="200" onclick="pickPay(this)">Rocket</div>
+        </div>
+        <input id="wAmt" type="number" placeholder="অ্যামাউন্ট (টাকায়)" />
+        <input id="wAcc" placeholder="01XXXXXXXXX" />
+        <button class="btn-go" style="width:100%;padding:13px;font-size:14px;" onclick="submitWithdraw()">উইথড্র রিকোয়েস্ট করুন</button>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="tab-profile" style="display:none;">
+      <div class="card-3d prof-banner">
+        <img class="prof-logo" src="./file_00000000f890921196454361e5087128.png" alt="AdsPulse"
+             onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}else{this.style.display='none';}" />
+        <div style="font-weight:900;font-size:18px;" id="pName">Telegram User</div>
+        <div style="font-size:12px;opacity:0.95;" id="pUid">Telegram ID: Guest</div>
+      </div>
+      <div class="stat-4">
+        <div class="card-3d"><span>মেইন ব্যালেন্স</span><b id="pBal">0.00 ৳</b></div>
+        <div class="card-3d"><span>মোট আয়</span><b id="pEarn">0.00 ৳</b></div>
+        <div class="card-3d"><span>মোট উইথড্র</span><b id="pWdCount">0 বার</b></div>
+        <div class="card-3d"><span>জয়েন দিন</span><b id="pDays">১ দিন</b></div>
+      </div>
+      <div class="card-3d support-card" onclick="openSupportTelegram()"><span>💬 সাপোর্ট সিস্টেম</span><span>›</span></div>
+      <div class="card-3d menu-card" onclick="openInfoModal('referrals')"><span>👥 রেফারেল লিস্ট (<span id="pRefCnt">0</span>)</span><span>›</span></div>
+      <div class="card-3d menu-card" onclick="shareRef()"><span>🔗 রেফারেল লিংক শেয়ার</span><span>›</span></div>
+      <div class="card-3d menu-card" onclick="openInfoModal('history')"><span>🕘 ট্রানজেকশন হিস্ট্রি</span><span>›</span></div>
+    </div>
+  </div>
+
+  <!-- Welcome Pop Notice Modal -->
+  <div class="modal-bg" id="noticeModal">
+    <div class="modal">
+      <div class="m-head"><h4 id="nTitle">📢 AdsPulse নোটিশ</h4><button class="m-close" onclick="closeNotice(false)">✕</button></div>
+      <div id="nBody" style="font-size:13px;line-height:1.7;white-space:pre-line;"></div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn-go" style="flex:1;" onclick="closeNotice(false)">বুঝেছি</button>
+        <button class="btn-go" style="background:#64748b;" onclick="closeNotice(true)">আজ আর নয়</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boxed Countdown Ad Modal -->
+  <div class="modal-bg" id="adModal">
+    <div class="modal">
+      <div class="m-head"><h4 id="adMTitle">অ্যাড বক্স</h4><button class="m-close" onclick="closeAdModal()">✕</button></div>
+      <div class="ad-frame-box">
+        <div class="ad-timer-bar">
+          <span id="cdStatus">অ্যাড চলছে...</span>
+          <span id="cdNum">20s</span>
+        </div>
+        <div class="ad-stage">
+          <iframe id="adIframe" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-go" style="flex:1;" onclick="openCurrentAdLink()">বাইরে খুলুন</button>
+        <button class="btn-go btn-claim" id="cdClaimBtn" style="flex:1;" disabled onclick="claimAdBox()">Claim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Modal -->
+  <div class="modal-bg" id="infoModal">
+    <div class="modal">
+      <div class="m-head"><h4 id="iTitle">তথ্য</h4><button class="m-close" onclick="document.getElementById('infoModal').classList.remove('open')">✕</button></div>
+      <div id="iBody" style="font-size:13px;line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="active" id="n-home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5L12 3z"/></svg>হোম</button>
+    <button id="n-task" onclick="go('task')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>টাস্ক</button>
+    <button id="n-withdraw" onclick="go('withdraw')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h2"/></svg>উইথড্র</button>
+    <button id="n-profile" onclick="go('profile')"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>প্রোফাইল</button>
+  </div>
+
+  <script src="./firebase-config.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, onSnapshot, addDoc, collection, query, where
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const SUPPORT_TG_USERNAME = "TUSHAT4T7";
+    const BONUS_ITEMS = {
+      tg: { title: "Telegram চ্যানেল বোনাস", reward: 30, url: "https://t.me/adspulseofficial" },
+      fb: { title: "Facebook পেজ বোনাস", reward: 30, url: "https://www.facebook.com/share/1Cn6idYKi3/" },
+      tt: { title: "TikTok ফলো বোনাস", reward: 20, url: "https://www.tiktok.com/@adspulse_official" }
+    };
+
+    const tg = window.Telegram?.WebApp;
+    tg?.ready(); tg?.expand();
+    const u = tg?.initDataUnsafe?.user || { id: 0, first_name: "Telegram User" };
+    const uid = String(u.id || localStorage.getItem("adspulse_uid") || "guest_demo");
+    localStorage.setItem("adspulse_uid", uid);
+    const today = () => new Date().toISOString().slice(0, 10);
+
+    const cfg = Object.assign({
+      dailyTaskLimit: 50,
+      minRefs: 5,
+      minWithdraw: 300,
+      noticeTitle: "📢 AdsPulse আজকের নোটিশ",
+      noticeText: "✨ স্বাগতম AdsPulse-এ!\n• চৌকো বক্সে টাইমিং শেষ হলে Claim করুন।\n• আজকের কোটা শেষ হলে পরের দিন আনলক হবে।",
+      poolA: [],
+      poolB: [],
+      ads: [
+        { title: "স্পন্সর অ্যাড #1", sec: 20, reward: 1.00 },
+        { title: "ভিডিও ভিজিট #2", sec: 30, reward: 1.50 },
+        { title: "পার্টনার অফার #3", sec: 25, reward: 1.25 }
+      ]
+    }, JSON.parse(localStorage.getItem("adspulse_cfg_or_v1") || "{}"));
+
+    let st = Object.assign({
+      balance: 0, earned: 0, adsCount: 0, withdrawCount: 0,
+      joinedAt: Date.now(), day: today(), todayDone: 0, doneIds: [],
+      bonusesClaimed: { tg: false, fb: false, tt: false },
+      bonusesOpened: { tg: false, fb: false, tt: false },
+      referrals: 0, referralList: [],
+      tx: [], turn: 0, noticeDismissedDay: ""
+    }, JSON.parse(localStorage.getItem("adspulse_st_or_v1") || "{}"));
+
+    st.bonusesClaimed = Object.assign({ tg: false, fb: false, tt: false }, st.bonusesClaimed || {});
+    st.bonusesOpened = Object.assign({ tg: false, fb: false, tt: false }, st.bonusesOpened || {});
+    if (st.day !== today()) { st.day = today(); st.todayDone = 0; st.doneIds = []; }
+
+    let pay = { method: "bKash", min: 100 };
+    let activeAd = null, cdLeft = 0, cdTimer = null, db = null;
+    const saveLocal = () => { localStorage.setItem("adspulse_st_or_v1", JSON.stringify(st)); render(); };
+
+    async function syncUserToCloud() {
+      if (!db) return;
+      try {
+        await setDoc(doc(db, "users", uid), {
+          balance: Number(st.balance || 0),
+          earned: Number(st.earned || 0),
+          referrals: Number(st.referrals || 0),
+          bonusesClaimed: st.bonusesClaimed,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (_) {}
     }
 
-    function filterTab(el, tag) {
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    function openBonusLink(key) {
+      const item = BONUS_ITEMS[key];
+      if (!item) return;
+      st.bonusesOpened[key] = true;
+      saveLocal();
+      if (key === "tg" && tg?.openTelegramLink) tg.openTelegramLink(item.url);
+      else window.open(item.url, "_blank", "noopener,noreferrer");
+    }
+
+    async function claimBonus(key) {
+      const item = BONUS_ITEMS[key];
+      if (!item) return;
+      if (st.bonusesClaimed[key]) return alert("এই বোনাসটি আগেই ক্লেইম করা হয়েছে।");
+      if (!st.bonusesOpened[key]) return alert("আগে জয়েন/ফলো বাটনে চাপুন, তারপর ক্লেইম করুন।");
+
+      st.bonusesClaimed[key] = true;
+      st.balance = +(Number(st.balance || 0) + item.reward).toFixed(2);
+      st.earned = +(Number(st.earned || 0) + item.reward).toFixed(2);
+      st.tx.unshift({ title: `${item.title} (+${item.reward.toFixed(2)} ৳)`, status: "BONUS" });
+      saveLocal();
+      await syncUserToCloud();
+      alert(`${item.title} থেকে ${item.reward} টাকা যোগ হয়েছে।`);
+    }
+
+    function openSupportTelegram() {
+      const url = `https://t.me/${SUPPORT_TG_USERNAME}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function go(t) {
+      ["home","task","withdraw","profile"].forEach(x => {
+        document.getElementById("tab-" + x).style.display = x === t ? "block" : "none";
+        document.getElementById("n-" + x)?.classList.toggle("active", x === t);
+      });
+    }
+
+    function nextUrl() {
+      const a = st.turn % 2 === 0 ? cfg.poolA : cfg.poolB;
+      const b = st.turn % 2 === 0 ? cfg.poolB : cfg.poolA;
+      st.turn++;
+      const pool = a.length ? a : b;
+      return pool.length ? pool[st.turn % pool.length] : "";
+    }
+
+    function openAdBox(id, title, sec, reward) {
+      if (st.todayDone >= cfg.dailyTaskLimit || st.doneIds.includes(id)) return;
+      activeAd = { id, title, sec: Number(sec || 20), reward: Number(reward || 1), url: nextUrl() };
+      cdLeft = activeAd.sec;
+      document.getElementById("adMTitle").textContent = activeAd.title;
+      document.getElementById("cdStatus").textContent = `রিওয়ার্ড: +${activeAd.reward.toFixed(2)} ৳`;
+      document.getElementById("cdNum").textContent = `${cdLeft}s`;
+
+      const frame = document.getElementById("adIframe");
+      if (activeAd.url) frame.src = activeAd.url;
+      else frame.srcdoc = `<div style="font-family:system-ui;text-align:center;padding:24px;color:#c2410c;"><h3>AdsPulse Sponsor Box</h3><p>অ্যাড লিংক সেট করা নেই। টাইমার শেষ হলে Claim করুন।</p></div>`;
+
+      const btn = document.getElementById("cdClaimBtn");
+      btn.disabled = true; btn.textContent = "অপেক্ষা করুন...";
+      document.getElementById("adModal").classList.add("open");
+      clearInterval(cdTimer);
+      cdTimer = setInterval(() => {
+        cdLeft--;
+        document.getElementById("cdNum").textContent = `${Math.max(0, cdLeft)}s`;
+        if (cdLeft <= 0) { clearInterval(cdTimer); btn.disabled = false; btn.textContent = "Claim করুন"; }
+      }, 1000);
+    }
+
+    function openCurrentAdLink() {
+      if (activeAd?.url) window.open(activeAd.url, "_blank", "noopener,noreferrer");
+    }
+    function closeAdModal() {
+      clearInterval(cdTimer);
+      document.getElementById("adIframe").removeAttribute("src");
+      document.getElementById("adIframe").removeAttribute("srcdoc");
+      document.getElementById("adModal").classList.remove("open");
+    }
+
+    async function claimAdBox() {
+      if (!activeAd || cdLeft > 0) return;
+      st.doneIds.push(activeAd.id);
+      st.todayDone++;
+      st.adsCount++;
+      st.balance = +(st.balance + activeAd.reward).toFixed(2);
+      st.earned = +(st.earned + activeAd.reward).toFixed(2);
+      st.tx.unshift({ title: `${activeAd.title} (+${activeAd.reward.toFixed(2)} ৳)`, status: "COMPLETED" });
+      closeAdModal();
+      saveLocal();
+      await syncUserToCloud();
+    }
+
+    function pickPay(el) {
+      document.querySelectorAll(".pay-item").forEach(x => x.classList.remove("active"));
       el.classList.add("active");
-      if (tag === "all") return render(games);
-      const filtered = games.filter(g => g.tag === tag);
-      render(filtered.length ? filtered : games);
+      pay = { method: el.dataset.m, min: Number(el.dataset.min || 100) };
+      render();
     }
 
-    function showModal(html) {
-      document.getElementById("modalBox").innerHTML = html;
-      document.getElementById("backdrop").classList.add("show");
-    }
-    function closeModal() {
-      document.getElementById("backdrop").classList.remove("show");
-    }
-
-    function showNotice() {
-      showModal(`
-        <h3>📢 গুরুত্বপূর্ণ নোটিশ</h3>
-        <p>নতুন সিজন উপলক্ষে ডেমো ওয়েলকাম গিফট সক্রিয় আছে। ভেতরের মেনু থেকে প্রমো, ওয়ালেট এবং গেম অপশনগুলো ঘুরে দেখুন।</p>
-        <button class="btn-gold" onclick="closeModal()">লবিতে যান</button>
-      `);
-    }
-
-    function openGame(idx) {
-      const g = games[idx];
-      showModal(`
-        <h3>${g.title}</h3>
-        <p>ক্যাটাগরি: <b>${g.tag.toUpperCase()}</b> • Odds: <b style="color:#4ade80;">${g.odds}</b></p>
-        <div class="sub-list">
-          <div class="sub-item">• Standard Room (Demo)</div>
-          <div class="sub-item">• VIP Table (Locked / Preview)</div>
-          <div class="sub-item">• Match Rules & RTP Info</div>
-        </div>
-        <button class="btn-gold" onclick="closeModal()">ডেমো প্রিভিউ শুরু</button>
-        <button class="btn-ghost" onclick="closeModal()">বন্ধ করুন</button>
-      `);
-    }
-
-    function openSheet(type) {
-      if (type === "promo") {
-        showModal(`
-          <h3>🎁 প্রমোশন সেন্টার</h3>
-          <div class="sub-list">
-            <div class="sub-item">• ডেইলি চেক-ইন গিফট (Demo)</div>
-            <div class="sub-item">• রেফারেল বোনাস ট্যাব</div>
-            <div class="sub-item">• ক্যাশব্যাক নিয়মাবলী</div>
-          </div>
-          <button class="btn-ghost" onclick="closeModal()">বন্ধ করুন</button>
-        `);
-      } else if (type === "wallet") {
-        showModal(`
-          <h3>💳 ওয়ালেট মেনু</h3>
-          <p>বর্তমান ব্যালেন্স: <b style="color:#4ade80;">৳ ${profile.balance}</b></p>
-          <div class="sub-list">
-            <div class="sub-item">• ডিপোজিট চ্যানেল (UI Flow)</div>
-            <div class="sub-item">• উইথড্র রিকোয়েস্ট (UI Flow)</div>
-            <div class="sub-item">• ট্রানজেকশন হিস্ট্রি</div>
-          </div>
-          <button class="btn-ghost" onclick="closeModal()">বন্ধ করুন</button>
-        `);
-      } else if (type === "profile") {
-        showModal(`
-          <h3>👤 প্রোফাইল</h3>
-          <p>নাম: <b>${profile.name}</b><br/>ব্যালেন্স: <b>৳ ${profile.balance}</b></p>
-          <div class="sub-list">
-            <div class="sub-item">• সিকিউরিটি ও পিন সেটিংস</div>
-            <div class="sub-item">• সাপোর্ট চ্যানেল</div>
-          </div>
-          <button class="btn-ghost" onclick="closeModal()">বন্ধ করুন</button>
-        `);
+    async function submitWithdraw() {
+      const minReq = Math.max(Number(cfg.minWithdraw || 300), Number(pay.min || 100));
+      if (st.referrals < cfg.minRefs) return alert(`উইথড্র করতে কমপক্ষে ${cfg.minRefs} জন রেফারেল লাগবে।`);
+      const amt = Number(document.getElementById("wAmt").value);
+      const acc = document.getElementById("wAcc").value.trim();
+      if (!acc || isNaN(amt) || amt < minReq || amt > st.balance) return alert(`সঠিক নম্বর, মিনিমাম ${minReq} টাকা এবং ব্যালেন্স চেক করুন।`);
+      st.balance = +(st.balance - amt).toFixed(2);
+      st.withdrawCount++;
+      st.tx.unshift({ title: `${pay.method} • ${acc} • ${amt} ৳`, status: "PENDING" });
+      document.getElementById("wAmt").value = ""; document.getElementById("wAcc").value = "";
+      saveLocal();
+      if (db) {
+        try {
+          await addDoc(collection(db, "withdraws"), {
+            userId: uid,
+            method: pay.method,
+            wallet: acc,
+            amount: amt,
+            minWithdrawAtRequest: minReq,
+            status: "pending",
+            createdAt: Date.now()
+          });
+          await syncUserToCloud();
+        } catch (_) {}
       }
+      alert("উইথড্র রিকোয়েস্ট জমা হয়েছে।");
     }
 
-    function setNav(el, type) {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      el.classList.add("active");
-      if (type !== "home") openSheet(type);
+    function shareRef() {
+      const link = `https://t.me/${SUPPORT_TG_USERNAME}?start=${u.id || "guest"}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}`);
+      else { navigator.clipboard?.writeText(link); alert("রেফারেল লিংক কপি হয়েছে।"); }
     }
 
-    render(games);
-    showNotice();
+    function showNotice(force) {
+      if (!force && st.noticeDismissedDay === today()) return;
+      document.getElementById("nTitle").textContent = cfg.noticeTitle;
+      document.getElementById("nBody").textContent = cfg.noticeText;
+      document.getElementById("noticeModal").classList.add("open");
+    }
+    function closeNotice(skipToday) {
+      if (skipToday) { st.noticeDismissedDay = today(); saveLocal(); }
+      document.getElementById("noticeModal").classList.remove("open");
+    }
+
+    function openInfoModal(type) {
+      const t = document.getElementById("iTitle"), b = document.getElementById("iBody");
+      if (type === "history") {
+        t.textContent = "ট্রানজেকশন ও কাজের প্রুফ";
+        b.innerHTML = st.tx.length ? st.tx.slice(0, 20).map(x => `<div class="item-row"><span>${x.title}</span><span>${x.status}</span></div>`).join("") : "এখনো কোনো রেকর্ড নেই।";
+      } else {
+        t.textContent = "রেফারেল লিস্ট";
+        b.innerHTML = st.referralList.length ? st.referralList.map(r => `<div class="item-row"><span>${r.name} (${r.uid})</span><span>${r.date}</span></div>`).join("") : `মোট রেফারেল: ${st.referrals} জন।`;
+      }
+      document.getElementById("infoModal").classList.add("open");
+    }
+
+    function render() {
+      document.getElementById("topUid").textContent = u.id ? `TG ID: ${u.id}` : `TG ID: ${uid}`;
+      document.getElementById("pName").textContent = u.first_name || "Telegram User";
+      document.getElementById("pUid").textContent = u.id ? `Telegram ID: ${u.id}` : `Telegram ID: ${uid}`;
+
+      const lim = Number(cfg.dailyTaskLimit || 50);
+      const minReq = Math.max(Number(cfg.minWithdraw || 300), Number(pay.min || 100));
+      const locked = st.todayDone >= lim;
+      const days = Math.max(1, Math.floor((Date.now() - Number(st.joinedAt || Date.now())) / 86400000) + 1);
+
+      document.getElementById("hBal").textContent = `${st.balance.toFixed(2)} টাকা`;
+      document.getElementById("wBal").textContent = `${st.balance.toFixed(2)} টাকা`;
+      document.getElementById("pBal").textContent = `${st.balance.toFixed(2)} ৳`;
+      document.getElementById("hEarn").textContent = `${st.earned.toFixed(2)} ৳`;
+      document.getElementById("pEarn").textContent = `${st.earned.toFixed(2)} ৳`;
+      document.getElementById("hRef").textContent = `${st.referrals} জন`;
+      document.getElementById("pRefCnt").textContent = `${st.referrals}`;
+      document.getElementById("pWdCount").textContent = `${st.withdrawCount || 0} বার`;
+      document.getElementById("pDays").textContent = `${days} দিন`;
+
+      document.getElementById("hLim").textContent = `${st.todayDone} / ${lim}`;
+      document.getElementById("s0Num").textContent = `${st.todayDone}/${lim}`;
+      document.getElementById("s0Sub").textContent = locked ? "আজকের কোটা শেষ" : "টাস্কে যান";
+      document.getElementById("s1Sub").textContent = `${st.adsCount}টি সম্পন্ন`;
+      document.getElementById("wCond").textContent = `শর্ত: কমপক্ষে ${cfg.minRefs} জন রেফারেল (বর্তমান: ${st.referrals}/${cfg.minRefs})`;
+      document.getElementById("wMinBanner").textContent = `মিনিমাম উইথড্র: ${minReq} টাকা। সঠিক নম্বর ও অ্যামাউন্ট দিন; ভুল তথ্য দিলে রিকোয়েস্ট বাতিল হতে পারে।`;
+      document.getElementById("wAmt").placeholder = `অ্যামাউন্ট (মিনিমাম ${minReq} টাকা)`;
+      document.getElementById("taskCnt").textContent = `${st.todayDone} / ${lim}`;
+
+      ["tg", "fb", "tt"].forEach((k) => {
+        const btn = document.getElementById(`btn-bonus-${k}`);
+        if (!btn) return;
+        if (st.bonusesClaimed[k]) {
+          btn.disabled = true;
+          btn.textContent = "ক্লেইমড";
+        } else {
+          btn.disabled = false;
+          btn.textContent = "ক্লেইম";
+        }
+      });
+
+      document.getElementById("homeAbout").innerHTML = `<h4>AdsPulse নিয়মাবলি</h4><ul><li>দৈনিক কোটা: ${lim}টি</li><li>মিনিমাম উইথড্র: ${minReq} টাকা</li><li>উইথড্রর জন্য রেফারেল: ${cfg.minRefs} জন</li></ul>`;
+
+      const list = cfg.ads.length ? cfg.ads : [{ title: "ডেইলি অ্যাড", sec: 20, reward: 1 }];
+      let html = "";
+      for (let i = 0; i < lim; i++) {
+        const ad = list[i % list.length];
+        const id = `ad_${i + 1}`;
+        const done = st.doneIds.includes(id);
+        const title = `${ad.title || "অ্যাড"} #${i + 1}`;
+        html += `
+          <div class="card-3d task-row">
+            <div class="t-left">
+              <div class="t-vid">▶</div>
+              <div>
+                <div class="t-title">${title}</div>
+                <div class="t-sub">সময়: ${ad.sec || 20}s • বক্স টাইমার</div>
+                <div class="t-rew">+${Number(ad.reward || 1).toFixed(2)} টাকা</div>
+              </div>
+            </div>
+            <button class="btn-go" ${done || locked ? "disabled" : ""} onclick="openAdBox('${id}','${title}',${ad.sec || 20},${ad.reward || 1})">${done ? "সম্পন্ন" : (locked ? "লকড" : "দেখুন")}</button>
+          </div>`;
+      }
+      document.getElementById("taskList").innerHTML = html;
+    }
+
+    Object.assign(window, {
+      go, openAdBox, openCurrentAdLink, closeAdModal, claimAdBox,
+      pickPay, submitWithdraw, shareRef, showNotice, closeNotice,
+      openInfoModal, openSupportTelegram, openBonusLink, claimBonus
+    });
+
+    render();
+    showNotice(false);
+
+    if (window.ADSPULSE_FIREBASE_CONFIG?.apiKey) {
+      const app = initializeApp(window.ADSPULSE_FIREBASE_CONFIG);
+      db = getFirestore(app);
+
+      onSnapshot(doc(db, "config", "main"), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if (d.dailyQuota !== undefined) cfg.dailyTaskLimit = Number(d.dailyQuota);
+        if (d.referralLimit !== undefined) cfg.minRefs = Number(d.referralLimit);
+        if (d.minWithdraw !== undefined) cfg.minWithdraw = Number(d.minWithdraw);
+        if (d.noticeText) cfg.noticeText = String(d.noticeText);
+        localStorage.setItem("adspulse_cfg_or_v1", JSON.stringify(cfg));
+        render();
+      });
+
+      onSnapshot(doc(db, "users", uid), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if (typeof d.balance === "number") st.balance = +d.balance.toFixed(2);
+        if (typeof d.earned === "number") st.earned = +d.earned.toFixed(2);
+        if (typeof d.referrals === "number") st.referrals = Number(d.referrals);
+        if (d.bonusesClaimed && typeof d.bonusesClaimed === "object") {
+          st.bonusesClaimed = Object.assign(st.bonusesClaimed, d.bonusesClaimed);
+        }
+        saveLocal();
+      });
+
+      onSnapshot(query(collection(db, "withdraws"), where("userId", "==", uid)), (snap) => {
+        if (snap.empty) return;
+        const cloudTx = [];
+        snap.forEach((docSnap) => {
+          const w = docSnap.data();
+          cloudTx.push({
+            title: `${w.method || "WALLET"} • ${w.wallet || "-"} • ${w.amount || 0} ৳`,
+            status: String(w.status || "pending").toUpperCase()
+          });
+        });
+        st.tx = cloudTx;
+        saveLocal();
+      });
+    }
   </script>
 </body>
 </html>
